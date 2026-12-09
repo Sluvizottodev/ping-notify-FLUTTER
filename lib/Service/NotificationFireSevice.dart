@@ -1,5 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import '../model/notification_model.dart';
 
 class NotificationService {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
@@ -29,7 +30,11 @@ class NotificationService {
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print('Recebeu uma mensagem em primeiro plano: ${message.messageId}');
-      _showNotification(message);
+      _showNotification(NotificationModel(
+        title: message.notification?.title ?? '',
+        body: message.notification?.body ?? '',
+        payload: message.data['payload'] ?? '',
+      ));
     });
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
@@ -41,7 +46,7 @@ class NotificationService {
     print('FCM Token: $token');
   }
 
-  Future<void> _showNotification(RemoteMessage message) async {
+  Future<void> _showNotification(NotificationModel model) async {
     const AndroidNotificationDetails androidPlatformChannelSpecifics =
     AndroidNotificationDetails(
       'default_channel_id',
@@ -57,10 +62,10 @@ class NotificationService {
 
     await _flutterLocalNotificationsPlugin.show(
       0,
-      message.notification?.title,
-      message.notification?.body,
+      model.title,
+      model.body,
       platformChannelSpecifics,
-      payload: message.data['payload'],
+      payload: model.payload,
     );
   }
 
